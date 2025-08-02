@@ -1,0 +1,76 @@
+// FortZone.gg - Fortnite Fan Site
+import { useState } from "react";
+import { useEffect } from "react";
+import axios from "axios";
+
+export default function FortZone() {
+  const [lang, setLang] = useState("en");
+  const [news, setNews] = useState([]);
+
+  useEffect(() => {
+    const fetchNews = async () => {
+      try {
+        const response = await axios.get("https://fortnite-api.com/v2/news");
+        setNews(response.data.data.br.motds);
+      } catch (error) {
+        console.error("Error fetching news:", error);
+      }
+    };
+    fetchNews();
+  }, []);
+
+  const translations = {
+    en: {
+      home: "Home",
+      gallery: "Gallery",
+      news: "News",
+      welcome: "Welcome to FortZone.gg! Your Fortnite HQ!",
+      langSwitch: "Switch to Estonian",
+    },
+    et: {
+      home: "Avaleht",
+      gallery: "Galerii",
+      news: "Uudised",
+      welcome: "Tere tulemast FortZone.gg lehele – sinu Fortnite’i baas!",
+      langSwitch: "Vaheta inglise keelele",
+    },
+  };
+
+  const t = translations[lang];
+
+  return (
+    <div style={{ padding: "2rem", color: "white" }}>
+      <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "1rem" }}>
+        <h1>FortZone.gg</h1>
+        <button onClick={() => setLang(lang === "en" ? "et" : "en")}>{t.langSwitch}</button>
+      </div>
+
+      <div>
+        <button onClick={() => setTab("home")}>{t.home}</button>
+        <button onClick={() => setTab("gallery")}>{t.gallery}</button>
+        <button onClick={() => setTab("news")}>{t.news}</button>
+      </div>
+
+      {tab === "home" && <div><h2>{t.welcome}</h2></div>}
+
+      {tab === "gallery" && (
+        <div>
+          <img src="https://fortnite-api.com/images/motds/default/1.jpg" alt="1" width="300" />
+          <img src="https://fortnite-api.com/images/motds/default/2.jpg" alt="2" width="300" />
+          <img src="https://fortnite-api.com/images/motds/default/3.jpg" alt="3" width="300" />
+        </div>
+      )}
+
+      {tab === "news" && (
+        <div>
+          {news.map((item, idx) => (
+            <div key={idx} style={{ margin: "1rem 0" }}>
+              <h3>{item.title}</h3>
+              <p>{item.body}</p>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
